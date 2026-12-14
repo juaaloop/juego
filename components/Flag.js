@@ -6,24 +6,32 @@ import { colors } from '../theme';
 
 export default function Flag() {
   const { current } = useGame();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [current?.flag]);
+  const [pngFailed, setPngFailed] = useState(false);
+  useEffect(() => setPngFailed(false), [current?.iso2]);
   if (!current) return null;
 
-  const isSvg = /\.svg/i.test(current.flag);
-  const fallback = current.iso2
+  const png = current.iso2
     ? `https://flagcdn.com/w640/${current.iso2.toLowerCase()}.png`
-    : current.flag;
+    : null;
+  const isSvg = /\.svg/i.test(current.flag);
 
-  return (
-    <View style={styles.box}>
-      {isSvg && !failed ? (
-        <SvgUri uri={current.flag} width="100%" height="100%" onError={() => setFailed(true)} />
-      ) : (
-        <Image source={{ uri: isSvg ? fallback : current.flag }} style={styles.img} resizeMode="contain" />
-      )}
-    </View>
-  );
+  let content;
+  if (png && !pngFailed) {
+    content = (
+      <Image
+        source={{ uri: png }}
+        style={styles.img}
+        resizeMode="contain"
+        onError={() => setPngFailed(true)}
+      />
+    );
+  } else if (isSvg) {
+    content = <SvgUri uri={current.flag} width="100%" height="100%" />;
+  } else {
+    content = <Image source={{ uri: current.flag }} style={styles.img} resizeMode="contain" />;
+  }
+
+  return <View style={styles.box}>{content}</View>;
 }
 
 const styles = StyleSheet.create({
